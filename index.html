@@ -3,7 +3,7 @@
 <title>Sunday Sixes football</title>
 <meta name="claude:search" content="Sunday Sixes is a vertical, top-down six-on-six American football game for phones. Pick a parody team and jersey, call the coin toss, choose from three plays, then drag to run, tap to throw, and tackle, jump, sprint or push. One player against a bot, or two players linked by a code or QR code, Drawn as faded cartridge-era pixel art, like a 1990s console gridiron game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5"><link rel="icon" type="image/png" href="icons/icon-192.png?v=5">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4"><link rel="icon" type="image/png" href="icons/icon-192.png?v=4">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sunday Sixes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#20242c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Jersey+25&family=Jersey+15&display=swap">
 <style>
@@ -32,20 +32,24 @@ h1,h2,h3{font:400 42px/.95 var(--big);margin:0;text-wrap:balance}h3{font-size:28
 <section class="scr" id="menu"><h1>Sunday<br>Sixes</h1><div class="btns"><button class="go" id="mPlay">Play</button><button id="mMulti">Multiplayer</button><div class="row"><button id="mCust">Customize</button><button id="mSet">Settings</button></div></div></section>
 <style>
 #hud{position:absolute;inset:0;pointer-events:none}
-#bar{position:absolute;left:8px;right:8px;top:8px;display:grid;grid-template-columns:1fr auto 1fr 46px;background:var(--ink);clip-path:var(--cut);height:58px;border:4px solid var(--ink)}
-#bar .tm{display:flex;align-items:center;justify-content:space-between;padding:0 9px;font:400 28px/1 var(--big)}#bar .tm b{font:400 44px/1 var(--num)}
-#bar .mid{text-align:center;padding:2px 9px;min-width:88px;color:var(--gold)}#bar .mid b{font:400 34px/.9 var(--num);display:block}#bar .mid span{font-size:17px;line-height:1;display:block;color:var(--cream)}
-#pause{pointer-events:auto;background:none;color:var(--cream);box-shadow:none;clip-path:none;padding:0;min-height:50px;display:grid;place-items:center}
-#top{position:absolute;top:70px;left:8px;right:8px;display:flex;gap:8px;align-items:center}
-#dn,#pc{flex:none;background:var(--cream);color:var(--ink);clip-path:var(--cut);padding:3px 10px 5px;font-size:21px}#pc{margin-left:auto}#pc.hot{background:var(--red);color:var(--cream)}
+#bug{position:absolute;left:8px;right:8px;top:8px;background:var(--ink);clip-path:var(--cut);padding:4px}
+#bar{display:grid;grid-template-columns:minmax(0,1fr) 46px 78px 46px minmax(0,1fr) 44px;height:50px}
+#bar .tm{display:flex;align-items:center;gap:6px;padding:0 8px;font:400 32px/1 var(--big);box-shadow:inset 0 -5px 0 #20242c40}#h1{justify-content:flex-end}#bar svg.po{flex:none;width:18px;height:12px}
+#bar .sc{display:grid;place-items:center;font:400 46px/1 var(--num);background:var(--cream);color:var(--ink);border-inline:3px solid var(--ink)}
+#bar .mid{display:grid;place-content:center;text-align:center;background:#39404c;line-height:1}#clk{font:400 34px/.85 var(--num);display:block}#qtr{font-size:18px;color:var(--gold);line-height:.9}
+#pause{pointer-events:auto;background:none;color:var(--cream);box-shadow:none;clip-path:none;padding:0;min-height:44px;display:grid;place-items:center}
+#sit{display:flex;height:28px;margin-top:3px;font-size:22px;line-height:28px;background:#39404c}#dn{flex:none;min-width:98px;text-align:center;padding:0 12px;font:400 25px/27px var(--big)}#sp{flex:1;padding:0 10px;white-space:nowrap;overflow:hidden}#pc{flex:none;width:52px;text-align:center;font:400 29px/27px var(--num);background:var(--ink);color:var(--gold)}#pc:empty{visibility:hidden}#pc.hot{background:var(--red);color:var(--cream)}
+#flg{display:flex;align-items:stretch;margin-top:3px;background:#ffd62e;color:var(--ink);font-size:23px;line-height:1;animation:drop .25s steps(4)}#flg b{flex:none;font:400 27px/1 var(--big);background:var(--ink);color:#ffd62e;padding:3px 10px 5px;margin:3px;align-self:center;animation:blink .5s steps(1) 6}#flg span{padding:6px 8px;align-self:center}
+@keyframes drop{from{transform:translateY(-100%)}}@keyframes blink{50%{background:#ffd62e;color:var(--ink)}}
+#top{position:absolute;top:104px;left:8px;right:8px;display:flex}#top.low{top:144px}
 #stam{flex:1;background:var(--ink);clip-path:var(--cut);padding:4px 8px 6px}#stam span{font-size:17px;line-height:.9;display:block;white-space:nowrap;overflow:hidden}#stam i{display:block;height:9px;background:#4a505c;margin-top:2px}#stam i u{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left}
 #ban{position:absolute;left:8px;right:8px;top:21%;text-align:center;text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 6px 0 var(--ink),-3px 6px 0 var(--ink),0 6px 0 var(--ink)}#ban b{display:block;font:400 60px/.85 var(--big)}#ban span{font-size:28px;color:#ffe08a}
-#ctl{position:absolute;left:14px;right:14px;bottom:16px;display:flex;align-items:flex-end;justify-content:flex-end}.lefty #ctl{justify-content:flex-start}
+#ctl{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:flex-end;justify-content:flex-end}.lefty #ctl{flex-direction:row-reverse}#act{margin-right:auto}.lefty #act{margin:0 0 0 auto}
 #act,#moves button{--n:8px;--cut:polygon(0 25%,8% 25%,8% 12%,16% 12%,16% 6%,28% 6%,28% 0,72% 0,72% 6%,84% 6%,84% 12%,92% 12%,92% 25%,100% 25%,100% 75%,92% 75%,92% 88%,84% 88%,84% 94%,72% 94%,72% 100%,28% 100%,28% 94%,16% 94%,16% 88%,8% 88%,8% 75%,0 75%);clip-path:var(--cut);pointer-events:auto;touch-action:none;box-shadow:inset 0 -10px 0 #b9ab84}
-#act,#moves #bT{box-shadow:inset 0 -10px 0 var(--redd)}#act{width:112px;height:112px;font-size:40px}
-#moves{position:relative;width:200px;height:196px}#moves button{position:absolute;width:94px;height:94px;padding:0 0 6px;font-size:27px}
+#act,#moves #bT{box-shadow:inset 0 -10px 0 var(--redd)}#act{width:116px;height:116px;font-size:40px}
+#moves{position:relative;width:184px;height:180px}#moves button{position:absolute;width:87px;height:87px;padding:0 0 6px;font-size:27px}
 #bS{right:0;bottom:0}#bT{right:0;top:0}#bJ{left:0;bottom:22px}#moves #bS{background:var(--gold);box-shadow:inset 0 -10px 0 #a3761f}#moves #bS.on{box-shadow:inset 0 8px 0 #a3761f}.dim{opacity:.45}.lefty #bS,.lefty #bT{right:auto;left:0}.lefty #bJ{left:auto;right:0}
-#hint{position:absolute;left:16px;right:16px;top:112px;text-align:center;font-size:24px;line-height:1;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink)}
+#hint{position:absolute;left:16px;right:16px;top:144px;text-align:center;font-size:24px;line-height:1;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink)}
 #link{position:absolute;left:16px;right:16px;top:42%;background:var(--cream);color:var(--ink);clip-path:var(--cut);padding:16px;text-align:center;font-size:26px}
 #sheet{position:absolute;left:0;right:0;bottom:0;background:var(--navy);border-top:4px solid var(--ink);box-shadow:inset 0 4px 0 #45587a;padding:16px 12px;pointer-events:auto}
 #sheet h2{font-size:32px;margin-bottom:10px}#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -54,8 +58,8 @@ h1,h2,h3{font:400 42px/.95 var(--big);margin:0;text-wrap:balance}h3{font-size:28
 #meter{position:absolute;left:12px;right:12px;bottom:20px;background:var(--navy);clip-path:var(--cut);border:4px solid var(--ink);padding:14px;pointer-events:auto;text-align:center}
 #meter .tr{position:relative;height:36px;background:var(--redd);border:4px solid var(--ink);margin:10px 0 12px;overflow:hidden}#meter .ok{position:absolute;top:0;bottom:0;background:#7fae5b}#meter .pt{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:var(--cream)}#meter button{width:100%}
 </style>
-<div id="hud" hidden><div id="bar"><div class="tm" id="h0"><span></span><b></b></div><div class="mid"><b id="clk"></b><span id="qtr"></span></div><div class="tm" id="h1"><b></b><span></span></div><button id="pause" aria-label="Pause"><svg width="16" height="20" fill="currentColor" shape-rendering="crispEdges"><rect width="6" height="20"/><rect x="10" width="6" height="20"/></svg></button></div>
-<div id="top"><div id="dn"></div><div id="stam"><span></span><i><u></u></i></div><div id="pc"></div></div><div id="ban" aria-live="polite"><b></b><span></span></div><div id="hint"></div><div id="link" hidden></div>
+<div id="hud" hidden><div id="bug"><div id="bar"><div class="tm" id="h0"><span></span><svg class="po" id="p0" viewBox="0 0 9 6" shape-rendering="crispEdges"><path fill="#20242c" d="M2 0h5v1h1v1h1v2h-1v1h-1v1h-5v-1h-1v-1h-1v-2h1v-1h1z"/><path fill="#b56a3c" d="M2 1h5v1h1v2h-1v1h-5v-1h-1v-2h1z"/><path fill="#f3ecd8" d="M3 3h3v1h-3z"/></svg></div><div class="sc" id="s0"></div><div class="mid"><b id="clk"></b><span id="qtr"></span></div><div class="sc" id="s1"></div><div class="tm" id="h1"><svg class="po" id="p1" viewBox="0 0 9 6" shape-rendering="crispEdges"><path fill="#20242c" d="M2 0h5v1h1v1h1v2h-1v1h-1v1h-5v-1h-1v-1h-1v-2h1v-1h1z"/><path fill="#b56a3c" d="M2 1h5v1h1v2h-1v1h-5v-1h-1v-2h1z"/><path fill="#f3ecd8" d="M3 3h3v1h-3z"/></svg><span></span></div><button id="pause" aria-label="Pause"><svg width="16" height="20" fill="currentColor" shape-rendering="crispEdges"><rect width="6" height="20"/><rect x="10" width="6" height="20"/></svg></button></div><div id="sit"><div id="dn"></div><div id="sp"></div><div id="pc"></div></div><div id="flg" hidden aria-live="polite"><b>FLAG</b><span></span></div></div>
+<div id="top"><div id="stam"><span></span><i><u></u></i></div></div><div id="ban" aria-live="polite"><b></b><span></span></div><div id="hint"></div><div id="link" hidden></div>
 <div id="ctl"><button id="act" class="go">Snap</button><div id="moves" hidden><button id="bT" class="go">Tackle</button><button id="bJ">Jump</button><button id="bS">Sprint</button></div></div>
 <div id="sheet" hidden><h2></h2><div id="cards"></div><div id="extra" class="row"></div></div>
 <div id="meter" hidden><span></span><div class="tr"><div class="ok"></div><div class="pt"></div></div><button class="go">Kick</button></div></div>
@@ -93,4 +97,4 @@ h1,h2,h3{font:400 42px/.95 var(--big);margin:0;text-wrap:balance}h3{font-size:28
 <section class="scr" id="toss" hidden><h2></h2><canvas id="coin"></canvas><div class="row"></div></section>
 <section class="scr" id="dlg" hidden><div id="box"></div></section>
 </div>
-<script src="net.js?v=5"></script><script src="game.js?v=5"></script></body></html>
+<script src="net.js?v=6"></script><script src="game.js?v=6"></script></body></html>

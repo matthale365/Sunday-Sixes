@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Sunday Sixes football</title>
-<meta name="claude:search" content="Sunday Sixes is a vertical, top-down six-on-six American football game for phones. Pick a parody team and jersey, call the coin toss, choose from three plays, then drag to run and tap to throw. One player against a bot, or two players linked by a code or QR code, or sharing one phone. Bright turf green, chalk white and red, like an arcade gridiron game.">
+<meta name="claude:search" content="Sunday Sixes is a vertical, top-down six-on-six American football game for phones. Pick a parody team and jersey, call the coin toss, choose from three plays, then drag to run, tap to throw, and tackle, jump, sprint or push. One player against a bot, or two players linked by a code or QR code, or sharing one phone. Bright turf green, chalk white and red, like an arcade gridiron game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sunday Sixes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0f3a24">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
 /* Painted turf, chalk lettering, one hot red for the thing to press. */
@@ -33,12 +35,16 @@ h1,h2{font:400 34px/1.05 var(--slab);margin:0;text-wrap:balance}p{margin:0}
 #bar .tm{display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:20px}#bar .tm b{font:400 27px/1 var(--slab)}
 #bar .mid{text-align:center;padding:5px 10px;line-height:1.15;font-variant-numeric:tabular-nums;min-width:78px}#bar .mid b{font-size:22px;display:block}#bar .mid span{font-size:15px}
 #pause{pointer-events:auto;background:none;color:#fff;border-radius:0;padding:0;min-height:54px}
-#dn{position:absolute;top:68px;left:8px;background:#fff;color:var(--ink);border-radius:8px;padding:3px 10px;font-size:18px}
-#pc{position:absolute;top:68px;right:8px;background:#fff;color:var(--ink);border-radius:8px;padding:3px 10px;font-size:18px;font-variant-numeric:tabular-nums}#pc.hot{background:var(--red);color:#fff}
+#top{position:absolute;top:68px;left:8px;right:8px;display:flex;gap:8px;align-items:center}
+#dn{flex:none;background:#fff;color:var(--ink);border-radius:8px;padding:3px 10px;font-size:18px}
+#pc{flex:none;margin-left:auto;background:#fff;color:var(--ink);border-radius:8px;padding:3px 10px;font-size:18px;font-variant-numeric:tabular-nums}#pc.hot{background:var(--red);color:#fff}
 #ban{position:absolute;left:12px;right:12px;top:20%;text-align:center;text-shadow:0 3px 0 rgba(8,34,20,.75)}#ban b{display:block;font:400 42px/1 var(--slab)}#ban span{font-size:21px}
-#ctl{position:absolute;left:14px;right:14px;bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
-.lefty #ctl{flex-direction:row-reverse}
-#stam{flex:0 1 190px;background:rgba(9,32,20,.78);border-radius:10px;padding:7px 10px}#stam span{font-size:15px}#stam i{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}#stam i u{display:block;height:100%;width:100%;background:#ffd84a;transform-origin:left}
+#ctl{position:absolute;left:14px;right:14px;bottom:16px;display:flex;align-items:flex-end;justify-content:flex-end}
+.lefty #ctl{justify-content:flex-start}
+#moves{position:relative;width:196px;height:192px}#moves button{position:absolute;pointer-events:auto;width:92px;height:92px;padding:0;border-radius:50%;font:400 19px/1 var(--slab);box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none}
+#bS{right:0;bottom:0}#bT{right:0;top:0}#bJ{left:0;bottom:22px}#moves #bS{background:#ffd84a}#moves #bS.on{background:#fff;transform:translateY(3px)}.dim{opacity:.45}
+.lefty #bS,.lefty #bT{right:auto;left:0}.lefty #bJ{left:auto;right:0}
+#stam{flex:1;display:flex;align-items:center;gap:8px;background:rgba(9,32,20,.82);border-radius:8px;padding:0 10px;height:30px}#stam span{font-size:16px;flex:none}#stam i{display:block;flex:1;height:13px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}#stam i u{display:block;height:100%;width:100%;background:#ffd84a;transform-origin:left}
 #act{pointer-events:auto;width:104px;height:104px;border-radius:50%;font:400 24px/1 var(--slab);box-shadow:0 5px 0 rgba(0,0,0,.35)}
 #hint{position:absolute;left:20px;right:20px;top:106px;text-align:center;font-size:19px;text-shadow:0 1px 4px #06200f,0 0 2px #06200f}
 #link{position:absolute;left:16px;right:16px;top:42%;background:#fff;color:var(--ink);border-radius:10px;padding:14px;text-align:center;font-size:21px}
@@ -50,8 +56,8 @@ h1,h2{font:400 34px/1.05 var(--slab);margin:0;text-wrap:balance}p{margin:0}
 #meter .tr{position:relative;height:34px;border-radius:8px;background:#7e2415;margin:10px 0 12px;overflow:hidden}#meter .ok{position:absolute;top:0;bottom:0;background:#5cc46f}#meter .pt{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff}#meter button{width:100%}
 </style>
 <div id="hud" hidden><div id="bar"><div class="tm" id="h0"><span></span><b></b></div><div class="mid"><b id="clk"></b><span id="qtr"></span></div><div class="tm" id="h1"><b></b><span></span></div><button id="pause" aria-label="Pause"><svg width="18" height="20" fill="currentColor"><rect x="2" width="5" height="20" rx="1"/><rect x="11" width="5" height="20" rx="1"/></svg></button></div>
-<div id="dn"></div><div id="pc"></div><div id="ban" aria-live="polite"><b></b><span></span></div><div id="hint"></div><div id="link" hidden></div>
-<div id="ctl"><div id="stam"><span></span><i><u></u></i></div><button id="act" class="go">Snap</button></div>
+<div id="top"><div id="dn"></div><div id="stam"><span></span><i><u></u></i></div><div id="pc"></div></div><div id="ban" aria-live="polite"><b></b><span></span></div><div id="hint"></div><div id="link" hidden></div>
+<div id="ctl"><button id="act" class="go">Snap</button><div id="moves" hidden><button id="bT" class="go">Tackle</button><button id="bJ">Jump</button><button id="bS">Sprint</button></div></div>
 <div id="sheet" hidden><h2></h2><div id="cards"></div><div id="extra" class="row"></div></div>
 <div id="meter" hidden><span></span><div class="tr"><div class="ok"></div><div class="pt"></div></div><button class="go">Kick</button></div></div>
 <style>
@@ -77,4 +83,4 @@ h1,h2{font:400 34px/1.05 var(--slab);margin:0;text-wrap:balance}p{margin:0}
 <section class="scr" id="toss" hidden><h2></h2><div id="coin"></div><div class="row"></div></section>
 <section class="scr" id="dlg" hidden><div id="box"></div></section>
 </div>
-<script src="net.js"></script><script src="game.js"></script></body></html>
+<script src="net.js?v=3"></script><script src="game.js?v=3"></script></body></html>

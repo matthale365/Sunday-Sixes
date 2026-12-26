@@ -87,6 +87,7 @@ h1,h2,h3{font:400 42px/.95 var(--big);margin:0;text-wrap:balance}h3{font-size:28
 #dlg{background:rgba(32,36,44,.8);justify-content:center}#box{background:var(--cream);color:var(--ink);clip-path:var(--cut);--n:6px;padding:22px 18px;display:grid;gap:14px;max-height:100%;overflow:auto}#box li{margin:5px 0}#box ul{margin:0;padding-left:20px;font-size:21px;line-height:1.1}
 #box>button:not(.go),#box .row button:not(.go){background:var(--sand);box-shadow:inset 0 -5px 0 #ab9c70}#box .seg button{flex:1}
 #box input{flex:2;width:100%;min-height:52px;border:4px solid var(--ink);border-radius:0;padding:2px 12px;font:400 38px var(--num);letter-spacing:6px;text-transform:uppercase;background:#fffaea;color:var(--ink)}#box .join{display:grid;gap:6px}#qr{width:min(210px,58%);margin:auto}#qr svg{display:block;width:100%;height:auto}#bigc{font:400 72px/.8 var(--num);letter-spacing:8px;text-align:center}#box p:empty{display:none}
+.fs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--ink);padding:4px}.fs div{display:grid;justify-items:center;padding:8px 4px 6px;font:400 26px/1 var(--big)}.fs b{font:400 76px/.85 var(--num)}#box button:disabled{opacity:.5}
 #box table{width:100%;border-collapse:collapse}#box td,#box th{padding:5px 2px;border-top:3px solid var(--sand);text-align:center}#box td:not(:first-child),#box th{font:400 28px/1 var(--num)}#box td:first-child{text-align:left}
 </style>
 <section class="scr solid" id="pick" hidden><header class="bar2"><h2></h2><button id="pkBack">Back</button></header><div id="list"></div><div id="fit"><h2></h2><div id="jer"></div><button class="go" id="pkGo">Choose</button></div></section>
@@ -96,4 +97,4 @@ h1,h2,h3{font:400 42px/.95 var(--big);margin:0;text-wrap:balance}h3{font-size:28
 <section class="scr" id="toss" hidden><h2></h2><canvas id="coin"></canvas><p class="ff" style="visibility:hidden">Hold to speed up</p><div class="row"></div></section>
 <section class="scr" id="dlg" hidden><div id="box"></div></section>
 </div>
-<script src="net.js?v=8"></script><script src="game.js?v=8"></script></body></html>
+<script src="net.js?v=9"></script><script src="game.js?v=9"></script></body></html>

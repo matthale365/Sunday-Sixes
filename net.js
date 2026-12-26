@@ -3,7 +3,7 @@
    Inside Claude, WebRTC is blocked, so the page uses Claude's own live room instead.
    If two phones cannot reach each other, add a TURN relay to PEER: {config:{iceServers:[...]}} */
 const Net=(()=>{
-const PEER=window.SIXES_PEER||{},PRE='sunday-sixes-v6-',inClaude=/claude/i.test(location.hostname)||!!window.SIXES_ROOM;
+const PEER=window.SIXES_PEER||{},PRE='sunday-sixes-v7-',inClaude=/claude/i.test(location.hostname)||!!window.SIXES_ROOM;
 let cur=null;
 const loadLib=src=>new Promise((y,n)=>{const s=document.createElement('script');s.src=src;s.onload=y;s.onerror=()=>n(Error('load'));document.head.append(s)});
 function open(role,code,cb){
@@ -14,7 +14,7 @@ async function viaRoom(me,code){try{
   const room=await Promise.race([Promise.resolve(self.claude?.use?.('room')),new Promise(r=>setTimeout(r,20000,null))]);if(!me.live)return;
   if(!room)return me.note('Online play is not available in this view. Open the game from its own link while signed in.');
   const R=await room.join('sixes-'+code);if(!me.live)return R.leave();let last=null,peer=null;
-  R.onPeers(c=>{const want=me.role=='host'?'guest':'host',all=c.peers.filter(p=>!p.sameTab&&p.presence.r==want);const p=all.find(q=>q.peer==peer)||all.sort((a,b)=>b.updatedAt-a.updatedAt)[0];peer=p?.peer;if(p&&p.presence.d!==last){last=p.presence.d;me.got(last)}},()=>me.note('The connection closed.'));
+  R.onPeers(c=>{const want=me.role=='host'?'guest':'host',all=c.peers.filter(p=>!p.sameTab&&p.presence.r==want);const p=all.find(q=>q.peer==peer&&Date.now()-q.updatedAt<4000)||all.sort((a,b)=>b.updatedAt-a.updatedAt)[0];peer=p?.peer;if(p&&p.presence.d!==last){last=p.presence.d;me.got(last)}},()=>me.note('The connection closed.'));
   me.out=d=>R.presence({r:me.role,d}).catch(()=>{});me.end=()=>R.leave().catch(()=>{});me.note(me.role=='host'?'ready':'Looking for the game…')}catch(e){me.note('Could not connect. Check your internet and try again.')}}
 async function viaPeer(me,code){
  try{if(!window.Peer)await loadLib('lib/peerjs.min.js')}catch(e){return me.note('The online part did not load. Check your internet and reload.')}

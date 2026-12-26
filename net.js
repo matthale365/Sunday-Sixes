@@ -33,4 +33,24 @@ async function viaPeer(me,code){
  const watch=setInterval(()=>{if(con&&performance.now()-seen>9000)drop(con)},2000),bye=()=>peer?.destroy();addEventListener('pagehide',bye);
  me.end=()=>{clearInterval(watch);clearTimeout(again);clearTimeout(dial);removeEventListener('pagehide',bye);peer?.destroy()};start()}
 function close(){const m=cur;if(!m)return;cur=null;m.live=false;m.lock?.release().catch(()=>{});m.end?.()}
-return{open,close,loadLib,inClaude,send:d=>cur?.out?.(d),bye(){cur?.out?.({bye:Date.now()});const m=cur;cur=null;if(m)setTimeout(()=>{m.live=false;m.lock?.release().catch(()=>{});m.end?.()},400)},get on(){return!!cur},get role(){return cur?.role},get code(){return cur?.code},age:()=>cur&&cur.rx?performance.now()-cur.rx:0}})();
+/* ---- Join nearby. Phones on one Wi-Fi share a public internet address. A host also claims an id made from a scramble of
+   that address, and anyone on the same Wi-Fi can work out the same id and ask what game is there. No location, no permission. */
+const NEAR='sunday-sixes-near1-',SLOTS=4;let shown=null;
+const wifi=()=>window.SIXES_WIFI?Promise.resolve(window.SIXES_WIFI):new Promise(res=>{let pc,v6=null,done=x=>{done=()=>{};clearTimeout(t);try{pc.close()}catch(e){}res(x)};const t=setTimeout(()=>done(v6),6000);
+ try{pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]});pc.createDataChannel('x');pc.onicecandidate=e=>{if(!e.candidate)return done(v6);const c=e.candidate.candidate.split(' ');if(c[7]!='srflx')return;if(/^\d+\.\d+\.\d+\.\d+$/.test(c[4]))done(c[4]);else if(c[4].includes(':'))v6=c[4].split(':').slice(0,4).join(':')};pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>done(null))}catch(e){done(null)}});
+const spotId=async ip=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sixes|'+ip)))].slice(0,10).map(b=>b.toString(16).padStart(2,'0')).join('');
+function hide(){const s=shown;shown=null;s?.end?.()}
+/* host: be findable. say(true) once it is */
+async function advertise(info,say){hide();const me=shown={};const live=()=>shown===me;try{
+  if(inClaude){const room=await self.claude?.use?.('room');if(!room||!live())return say(false);const R=await room.join('sixes-near1');if(!live())return R.leave();me.end=()=>R.leave().catch(()=>{});await R.presence({host:info});return say(true)}
+  if(!window.Peer)await loadLib('lib/peerjs.min.js');const ip=await wifi();if(!live())return;if(!ip)return say(false);const id=NEAR+await spotId(ip);let slot=0,p;const claim=()=>{if(!live())return;p=new Peer(id+'-'+slot,PEER);me.end=()=>p.destroy();
+   p.on('open',()=>live()&&say(true));p.on('connection',c=>c.on('open',()=>{if(live())try{c.send(info)}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},2500)}));p.on('disconnected',()=>setTimeout(()=>{if(live()&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},1500));
+   p.on('error',e=>{if(!live())return;if(e.type=='unavailable-id'){p.destroy();if(++slot<SLOTS)claim();else say(false)}})};claim()}catch(e){if(live())say(false)}}
+/* guest: keep looking. list() gets the games found, status() gets ok, hidden or failed. Returns a stop function */
+function find(list,status){let on=true,end=null,timer=0;const got=new Map(),push=()=>{const now=Date.now();for(const[k,v]of got)if(now-v.at>11000)got.delete(k);if(on)list([...got.values()].map(v=>v.info))};
+ (async()=>{try{if(inClaude){const room=await self.claude?.use?.('room');if(!on)return;if(!room)return status('failed');const R=await room.join('sixes-near1');if(!on)return R.leave();end=()=>R.leave().catch(()=>{});status('ok');R.onPeers(c=>{if(on)list(c.peers.filter(p=>!p.sameTab&&p.presence.host).map(p=>p.presence.host))},()=>on&&status('failed'));return}
+  if(!window.Peer)await loadLib('lib/peerjs.min.js');const ip=await wifi();if(!on)return;if(!ip)return status('hidden');const id=NEAR+await spotId(ip);if(!on)return;const p=new Peer(PEER);end=()=>{clearInterval(timer);p.destroy()};
+  const ask=()=>{if(!on||!p.open)return;for(let i=0;i<SLOTS;i++){const c=p.connect(id+'-'+i,{reliable:true,serialization:'json'});if(!c)continue;c.on('data',d=>{if(on&&d&&typeof d=='object'){got.set(i,{info:d,at:Date.now()});push()}});setTimeout(()=>{try{c.close()}catch(e){}},4500)}push()};
+  p.on('open',()=>{if(!on)return;status('ok');ask();clearInterval(timer);timer=setInterval(ask,3500)});p.on('disconnected',()=>setTimeout(()=>{if(on&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},1500));p.on('error',e=>{if(on&&e.type!='peer-unavailable'&&e.type!='webrtc')status('failed')})}catch(e){if(on)status('failed')}})();
+ return()=>{on=false;end?.()}}
+return{open,close,advertise,hide,find,loadLib,inClaude,send:d=>cur?.out?.(d),bye(){cur?.out?.({bye:Date.now()});const m=cur;cur=null;if(m)setTimeout(()=>{m.live=false;m.lock?.release().catch(()=>{});m.end?.()},400)},get on(){return!!cur},get role(){return cur?.role},get code(){return cur?.code},age:()=>cur&&cur.rx?performance.now()-cur.rx:0}})();

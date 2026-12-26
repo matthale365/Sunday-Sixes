@@ -1,0 +1,20 @@
+# Sunday Sixes
+
+A top-down, six-on-six arcade football game for phones, with parody teams.
+
+**Play it:** https://matthale365.github.io/Sunday-Sixes/ (once GitHub Pages is on)
+
+- **Play:** one player against a bot
+- **Multiplayer:** link two phones with a 5-letter code, QR code or invite link, or share one phone
+- 10 seconds to pick a play and snap it, a 3% chance of a penalty per side each play
+
+## Files
+
+- `index.html`: the page and its styles
+- `game.js`: rules, players, drawing and menus
+- `net.js`: linking two phones
+- `lib/`: [PeerJS](https://peerjs.com) (MIT) and qrcode-generator (MIT)
+
+## How online play works
+
+PeerJS's free server matches the code, then the two phones talk directly. The phone that created the game runs it. The other sends its joystick and taps and mirrors the field. If two phones cannot connect on some networks, add a TURN relay to `PEER` at the top of `net.js`.

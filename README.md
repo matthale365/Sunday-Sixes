@@ -1,10 +1,11 @@
 # Sunday Sixes
 
-A top-down, six-on-six arcade football game for phones, drawn as retro pixel art, with parody teams.
+A top-down, six-on-six arcade football game for phones, drawn as retro pixel art.
 
 **Play it:** https://matthale365.github.io/Sunday-Sixes/
 
 - **Play:** practice any play, a one-quarter quick game, or a full game against a bot
+- **Teams:** six built in, plus a designer for your own names, jerseys and players
 - **Multiplayer:** link two phones with a 5-letter code, QR code or invite link
 - Tackle, jump, sprint and stamina, plus a push for linemen: tap it fast to beat a blocker
 - 10 seconds to pick a play and snap it, a 3% chance of a penalty per side each play

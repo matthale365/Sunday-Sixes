@@ -3,7 +3,7 @@
    Inside Claude, WebRTC is blocked, so the page uses Claude's own live room instead.
    If two phones cannot reach each other, add a TURN relay to PEER: {config:{iceServers:[...]}} */
 const Net=(()=>{
-const PEER=window.SIXES_PEER||{},PRE='sunday-sixes-v3-',inClaude=/claude/i.test(location.hostname)||!!window.SIXES_ROOM;
+const PEER=window.SIXES_PEER||{},PRE='sunday-sixes-v4-',inClaude=/claude/i.test(location.hostname)||!!window.SIXES_ROOM;
 let cur=null;
 const loadLib=src=>new Promise((y,n)=>{const s=document.createElement('script');s.src=src;s.onload=y;s.onerror=()=>n(Error('load'));document.head.append(s)});
 function open(role,code,cb){

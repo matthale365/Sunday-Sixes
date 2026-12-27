@@ -237,7 +237,7 @@ function leave(force){G.st='leave';G.t=0;P.forEach(p=>{p.hx=p.x;p.hy=p.y;p.fx=nu
 function toPrac(){const q=G.prac;G.st='prac';G.t=0;G.off=q.side;G.kick=null;G.fg=false;G.pat=false;G.down=1;G.bx=16;G.los=own(G.off,q.los||40);G.fd=own(G.off,Math.min(100,(q.los||40)+10));G.play=G.dp=null;G.flag=G.fl=G.ft=null;G.run=false;G.set=[0,0];G.pend=[null,null];G.q8=[];G.clkRun=false;clearCtrl();lineup();drill();G.pn=(G.pn||0)+1}
 /* working alone: your offense faces nobody, or your defense chases a lone runner */
 function drill(){const q=G.prac;for(const p of P)p.out=q.out?q.out(p):q.alone&&(q.side?p.t==1&&p.slot<4:p.t==1);for(const p of P)if(p.out){p.x=p.hx=-90;p.y=p.hy=G.los;p.vx=p.vy=0}}
-function runDrill(){const q=G.prac;if(G.st!='prac')return;G.st='select';G.play=PLAYS[q.alone&&q.side?9+(R()*5|0):q.o];G.dp=PLAYS[q.d];G.pc=10;breakHuddle(0);breakHuddle(1);drill();toPre()}
+function runDrill(){const q=G.prac;if(G.st!='prac')return;G.st='select';G.play=PLAYS[q.alone&&q.side?9+(R()*5|0):q.o];G.dp=PLAYS[q.d];if(!q.clk)G.pc=10;breakHuddle(0);breakHuddle(1);drill();toPre()}
 function pracEnd(kind,ct,y){const o=G.off,car=B.by,gn=Math.round(yl(o,y)-yl(o,G.los));G.res={kind,ct,gn};G.st='dead';G.t=0;clearCtrl();fx('whistle');let a,b='';G.tired=[{},{}];
  if(kind=='td'&&ct==o){a='Touchdown!';fx('cheer');burst(car)}else if(kind=='inc'){a=G.note||'Incomplete';G.note=''}else if(ct!=o)a='Intercepted!';else{a=!G.run&&!G.thrown&&gn<0?'Sacked!':gn==0?'No gain':gn>0?`Gain of ${gn}`:`Loss of ${-gn}`}
  banner(a,b,1.6);G.next=toPrac;after(kind=='td'?2.4:1.3,()=>leave(true))}
@@ -326,7 +326,7 @@ function act(t,c){switch(c.k){
  case'recv':{const s=G.toss;if(!s||s.win==null||!(t==s.win||!human(s.win)))return;const w=human(s.win)?(c.v?s.win:1-s.win):s.win;G.toss=null;G.first=w;if(G.tut&&w)G.ez=2;G.st='wait';kickoff(1-w);break}
  case'quit':if(G.st!='final'){G.qt=t+1;G.q8=[];G.pend=[null,null];clearCtrl();G.toss=null;G.pz=0;G.fl=G.ft=null;G.st='final'}break;
  case're':if(G.st=='final'){const[a,b]=G.tm;begin(G.mode,a,b,G.quick)}break;
- case'to':if(G.st=='pre'&&human(t))G.prac?toPrac():timeout(t);break;case'sk':if(G.st=='half')G.sk|=1<<t;break;
+ case'to':if(G.st=='pre'&&human(t)){if(!G.prac)timeout(t);else if(!G.tut)toPrac();else if(G.prac.clk&&G.to[0]>1){G.to=[1,2];G.pc=10;fx('whistle');banner('Timeout',T(0).name,1.3);toPrac()}}break;case'sk':if(G.st=='half')G.sk|=1<<t;break;
  case'pz':G.pz=c.v?G.pz|1<<t:G.pz&~(1<<t);break}}
 const outQ=[];let outN=0;function cmd(c){if(!G)return;if(tu&&tu.fix&&!['pz','quit','ans'].includes(c.k)&&!(c=tu.fix(c)))return;if(guest()){outQ.push([++outN,c]);if(outQ.length>12)outQ.shift()}else act(mineT(),c)}
 function throwTo(q,x,y,err=0){
@@ -432,8 +432,9 @@ function step(dt){
  if(!G)return;G.t+=dt;if(G.toss)return tossStep(dt);
  const due=[];G.q8=G.q8.filter(e=>(e[0]-=dt)>0||(due.push(e[1]),false));due.forEach(f=>f());
  const st=G.st;
+ if(st=='prac'&&G.prac.clk)G.pc=Math.max(1,G.pc-dt);
  if(st=='pre0'){G.pc=Math.max(G.tut?1:0,G.pc-dt);if(!G.pc)for(const t of[0,1]){const q=G.pend[t];if(q&&q.k=='meter'){G.pend[t]=null;q.cb(rnd(-.7,.7))}}}
- if(st=='select'||st=='pre'){if(!G.prac)G.pc=G.tut?Math.max(1,G.pc-dt):G.pc-dt;if(G.clkRun&&!G.pat&&!G.tut){G.clock=Math.max(0,G.clock-dt);if(G.clock<=0){G.pend=[null,null];G.q8=[];G.st='wait';clearCtrl();fx('whistle');return advance(toSelect)}}
+ if(st=='select'||st=='pre'){if(!G.prac||G.prac.clk)G.pc=G.tut?Math.max(1,G.pc-dt):G.pc-dt;if(G.clkRun&&!G.pat&&!G.tut){G.clock=Math.max(0,G.clock-dt);if(G.clock<=0){G.pend=[null,null];G.q8=[];G.st='wait';clearCtrl();fx('whistle');return advance(toSelect)}}
   const o=G.off;if(G.pc<=0&&human(o)){G.pend=[null,null];G.q8=[];clearCtrl();return foul('Delay of game',o,5)}
   if(st=='select'&&human(1-o)&&!G.dp&&(human(o)?G.play&&G.t>Math.max(4,G.tPick+1.5):G.pc<=3&&!G.tut)){G.dp=pickOf(DEFS);G.pend[1-o]=null;breakHuddle(1-o);set()}
   if(G.st=='pre'&&G.clkRun&&!G.pat&&G.q%2==0&&G.clock<20&&G.clock>2)for(const t of[0,1])if(!human(t)&&G.to[t]&&G.score[t]<=G.score[1-t]&&R()<dt*.7)return timeout(t);
@@ -622,7 +623,7 @@ const set2=set1;function hud(dt){
  const c=Math.ceil(G.clock);set1(E.clk,G.prac?'--':(c/60|0)+':'+String(c%60).padStart(2,'0'));set1(E.qtr,G.prac?'':G.st=='half'?'Half':G.q>4?'OT':G.tut?'Final':G.quick?'Quick':ord(G.q));
  const s=['select','pre','live','dead','leave'].includes(G.st)&&!G.kick;set1(E.dn,G.prac?(G.tut?'Tutorial':'Practice'):G.st=='intro'||G.st=='coin'?'Coin toss':G.st=='half'?'Halftime':G.kick?(G.kick=='punt'?'Punt':'Kickoff'):G.pat?(G.fg?'Extra point':'Two-point try'):G.fg?'Field goal':`${ord(G.down)||''} & ${Math.abs(G.fd-own(G.off,100))<.1?'Goal':Math.max(1,Math.round(Math.abs(G.fd-G.los)))}`);
  {const c=T(G.kick?G.kt:G.off).c1;if(E.dn._c!=c){E.dn._c=c;E.dn.style.background=c;E.dn.style.color=inkOn(c)}}set1(E.sp,G.st=='intro'?'Hold to speed up':G.prac?(G.play&&G.off==0?G.play.n:G.dp&&G.off==1?G.dp.n:''):G.mode==3&&G.st=='select'&&!G.pend[mineT()]?(mine(G.off)?'Defense is choosing':'Offense is choosing'):s&&!G.pat?(G.los==50?'Ball on the 50':'Ball on '+spot(G.los)):'');
- const pcOn=!G.prac&&['select','pre','pre0'].includes(G.st);set1(E.pc,pcOn?':'+String(Math.max(0,Math.ceil(G.pc))).padStart(2,'0'):'');E.pc.classList.toggle('hot',pcOn&&G.pc<4);
+ const pcOn=!G.prac?['select','pre','pre0'].includes(G.st):!!G.prac.clk&&['prac','pre'].includes(G.st);set1(E.pc,pcOn?':'+String(Math.max(0,Math.ceil(G.pc))).padStart(2,'0'):'');E.pc.classList.toggle('hot',pcOn&&G.pc<4);
  for(const t of[0,1])$('#p'+t).style.visibility=t==(live()&&B.by?B.by.t:G.kick?(B.by?B.by.t:G.kt):G.off)?'':'hidden';
  E.flg.hidden=!G.ft;if(G.ft)set1(E.flg.lastElementChild,G.ft[0]?G.ft[0]+': '+G.ft[1]:'on the play');
  if(met){met.t+=dt;met.p=.5+.5*Math.sin(met.t*met.v);$('#meter .pt').style.left=met.p*100+'%'}
@@ -630,7 +631,7 @@ const set2=set1;function hud(dt){
  if(banT>0)banT-=dt;E.ban.hidden=banT<=0;
  pracUI();const pre=G.st=='pre'&&mine(G.off),ctrl=myC(),me=mineT();const gone=(e,v)=>{e.classList.toggle('gone',v);e.inert=v};gone(E.act,!pre);
  /* the action buttons stay up between plays too, showing what they will do next; the play cards and the Snap button replace them */
- gone(E.moves,pre||!!G.pend[me]||['final','half','intro','coin','prac'].includes(G.st));E.to.hidden=!(G.st=='pre'&&(G.prac?!G.tut:G.to[me]>0));set1(E.to,G.prac?'Change play':'Timeout');E.skip.hidden=G.st!='half';set1(E.skip,G.sk&1<<me?'Waiting for your friend':'Skip the show');for(const t of[0,1])for(const i of[0,1])$('#t'+t).children[i].classList.toggle('used',G.to[t]<=i);{const has=B.by?B.by.t==me:G.kick?me!=G.kt:G.off==me,ball=has&&(B.by?B.by==ctrl:true),ln=!!ctrl&&lineman(ctrl);set1(E.bT,has?'Dive':'Tackle');set1(E.bJ,ln?'Push':'Jump');E.bT.classList.toggle('dim',has&&!ball&&live());E.bJ.classList.toggle('dim',!!ctrl&&!ln&&ctrl.stam<ctrl.tr.hop)}
+ gone(E.moves,pre||!!G.pend[me]||['final','half','intro','coin','prac'].includes(G.st));E.to.hidden=!(G.st=='pre'&&(G.prac&&!G.tut||(!G.prac||G.prac.clk)&&G.to[me]>(G.prac?1:0)));set1(E.to,G.prac&&!G.tut?'Change play':'Timeout');E.skip.hidden=G.st!='half';set1(E.skip,G.sk&1<<me?'Waiting for your friend':'Skip the show');for(const t of[0,1])for(const i of[0,1])$('#t'+t).children[i].classList.toggle('used',G.to[t]<=i);{const has=B.by?B.by.t==me:G.kick?me!=G.kt:G.off==me,ball=has&&(B.by?B.by==ctrl:true),ln=!!ctrl&&lineman(ctrl);set1(E.bT,has?'Dive':'Tackle');set1(E.bJ,ln?'Push':'Jump');E.bT.classList.toggle('dim',has&&!ball&&live());E.bJ.classList.toggle('dim',!!ctrl&&!ln&&ctrl.stam<ctrl.tr.hop)}
  E.act.classList.toggle('dim',!ready());
 }
 
@@ -640,8 +641,8 @@ let tu=null;const ix=n=>PLAYS.findIndex(p=>p.n==n),is=(...a)=>()=>!!G&&a.include
 function say(t,o={}){tu.say={t,...o,k:(tu.k=(tu.k||0)+1)};tu.fix=o.only||null;tu.nx=0;if(G)G.frz=o.frz?1:0}
 function calm(){tu.say=tu.fix=null;if(G)G.frz=0}
 function tutorial(){gm=2;O.seen=1;save();closeDlg();tu={i:-1};tutNext()}
-function tutNext(){tu.i++;calm();tu.w=null;tu.g=LESSONS[tu.i][1]()}
-function tutEnd(){if(!tu)return;tu=null;if(G)G.frz=0;$('#coach').hidden=$('#point').hidden=true;$('#app').classList.remove('tc','ps')}
+function tutNext(){tu.i++;$('#app').classList.remove('solo');calm();tu.w=null;tu.g=LESSONS[tu.i][1]()}
+function tutEnd(){if(!tu)return;tu=null;if(G)G.frz=0;$('#coach').hidden=$('#point').hidden=true;$('#app').classList.remove('tc','ps','solo')}
 /* put the lesson on the practice field: which side you play, where the ball is, who sits out */
 function stage(side,los,out){if(!G||G.tut!=1){const a=myTeam(),o=STOCK.filter(t=>t.name!=a.name).sort((p,q)=>cdist(q.kits[0].body,a.kit.body)-cdist(p.kits[0].body,a.kit.body))[0];newGame(1,a,side_(o,a));ME=0;P=[];G.unit=[0,0];G.tut=1;G.ez=1}
  G.prac={side,los,out,o:0,d:ix('Man lock')};toPrac()}
@@ -651,11 +652,8 @@ const cards=(n,o)=>prompt(0,{k:'sheet',n,o:o.map(ix),x:[]},v=>{G.prac[G.off?'d':
 function lead(m){const p=P[5];let T=.6,x=m.x,y=m.y;for(let n=0;n<4;n++){x=m.x+m.vx*T*.95;y=m.y+m.vy*T*.95;T=Math.max(.42,hyp(x-p.x,y-p.y)/23)}return{x:cl(x,1.5,FW-1.5),y}}
 const over_=is('prac'),noD=p=>p.t==1;
 function*teamL(){Object.assign(cz,{tab:1,ed:O.teams.some(t=>t.id==O.sel)?structuredClone(mine0()):null,dirty:false,isNew:false,done:()=>{tu.go=1},back:()=>{tutEnd();show('menu')}});customize();
- say('Welcome to Sunday Sixes! First, pick your team. Tap one, or use the arrows.',{at:'#cuR',next:'Next'});yield pressed;
- say('Every team has three jerseys. Tap the one you want to wear.',{at:'#tJ button:nth-child(2)',next:'Next'});yield pressed;
- say('You can build your own team here: name, colors, jerseys and players. Try it now or come back to it later.',{at:'#tNew',next:'Next'});yield pressed;
- if(!cz.dirty){cz.tab=0;customize();$('#cust .body').scrollTop=0}
- for(;;){say(cz.tab?'The Gameplay tab changes the field, the ball and the crowd.':'This tab changes the field, the ball and the crowd. Try a few.',{at:cz.tab?'#cuTabs button':'.tiles button:nth-child(2)',next:'To the field'});yield pressed;$('#cuX').onclick();yield()=>tu.go||$('#dlg').hidden}}
+ $('#app').classList.add('solo');say('Welcome to Sunday Sixes! Pick your team. Tap one, or use the arrows.',{at:'#cuR',next:'This is my team'});yield pressed;$('#app').classList.remove('solo');customize();
+ for(;;){say('You can change your jersey here, and the field under Gameplay. Both are in Customize on the main menu.',{at:'#tJ button:nth-child(2)',next:'To the field'});yield pressed;$('#cuX').onclick();yield()=>tu.go||$('#dlg').hidden}}
 function*runL(){stage(0,70,noD);cards('Pick a run',['Sweep left','Up the gut','Sweep right']);say('Now offense. Tap a play card. The dashes show where your men will run.');yield is('pre');
  say('Tap Snap to start the play.',{at:'#act'});yield is('live');calm();yield()=>B.by==P[5]&&G.t>.45;const b=P[4];
  say('You are the quarterback. Tap the glowing back to hand him the ball.',{at:b,frz:1,only:c=>c.k=='tap'&&hyp(c.x-b.x,c.y-b.y)<7?{...c,x:b.x,y:b.y}:null});yield()=>B.k=='pitch'||B.by==b;calm();yield()=>B.by==b;
@@ -681,16 +679,20 @@ function*tackleL(){for(let n=0;n<3;n++){stage(1,45,p=>p.t==1?p.slot<4:p.slot!=2)
 function*stopL(){stage(1,40,null);G.prac.o=ix(pickOf(['Curls','Outs','Crossers']));cards('Pick a defense',['Man lock','Deep shell','Backer blitz']);say('Now against their whole team. Pick a defense.');yield is('pre');G.botSnap=1e9;const me=myC();
  say('Tap any teammate to become him. You can switch any time on defense.',{at:P[9]});yield()=>myC()&&myC()!=me;
  say(lineman(myC())?'A lineman has Push instead of Jump. Tap it fast to beat your blocker.':'Stop the play! Tackle the runner, or jump to knock a pass down.');G.botSnap=G.t+2.2;yield is('dead','prac');say(G.res.ct==0?'You took it away! That is your ball in a real game.':G.res.gn<10?'Great stop. Hold them short four times and you get the ball.':'They got a big one there. Four stops in a row gets you the ball.');yield over_;yield tick(.9)}
+function*clockL(){stage(0,40,null);const q=G.prac;q.clk=1;G.pc=10;G.to=[2,2];const names=['Sweep right','Slants','Up the gut'];cards('Pick a play',names);
+ say('One last thing. This is the snap counter. You get 10 seconds to pick a play and snap it, or it costs you 5 yards.',{at:'#pc'});yield is('pre');
+ say('Need more time, or a different play? Tap Timeout.',{at:'#to',only:c=>c.k=='to'?c:null});yield()=>G.to[0]<2;yield is('prac');cards('Pick a new play',names);
+ say('The counter starts over and you pick again. These bars are your timeouts. You get two each half.',{at:'#t0'});yield is('pre');say('Now snap it before the counter runs out.',{at:'#act'});yield is('live');say('Finish the play, then it is game time.');yield over_}
 function*gameL(){const a=G?G.tm[0]:myTeam();tutGame();say('Now a real game: 30 seconds, most points wins. The captains walk out for the coin toss.');yield()=>!!G.toss;
  say('Call it while it is in the air. Heads or tails?');yield()=>G.toss&&G.toss.call;calm();yield()=>G.toss&&G.toss.win!=null;say(G.toss.res+'! You won the toss. Receive to get the ball first, or kick to start on defense.');yield()=>!G.toss;calm();
  const done=new Set();for(;;){let k;yield()=>(k=tip())&&!done.has(k[0]);done.add(k[0]);say(k[1],{at:k[2]});const id=k[0];yield()=>{const t=tip();return!t||t[0]!=id};calm()}}
 function tutGame(){const a=myTeam(),o=G&&G.tut?G.tm[1]:side_(pickOf(STOCK.filter(t=>t.name!=a.name)),a);begin(1,a,o,1);G.tut=2;G.ez=1;G.clock=30}
 function tip(){const m=G.off==0;if(G.kick&&!B.by)return m?['ret','Here comes the kick. Your man will catch it, then drag to run it back.']:null;if(G.kick||G.fg||G.pat)return null;
  if(G.st=='select'&&G.pend[0])return m?G.down==4?['d4','Fourth down is your last try. Go for it, or punt to push them back.']:['off','Your ball. Get past the gold line for four new tries, or go all the way.']:['def','Your defense is up. Stop them short of the gold line four times and the ball is yours.'];
- if(G.st=='pre'&&m)return['to','You normally get 10 seconds to pick and snap. Timeout lets you pick again.','#to'];return null}
+ return null}
 /* if a play goes badly the help goes up a notch, so a first game nearly always ends well */
 function easier(ct,kind,y,o){if(G.tut!=2)return;const gn=yl(o,y)-yl(o,G.los);if(human(o)?ct!=o||kind=='inc'||gn<4:ct==o&&gn>=5)G.ez=Math.min(4,G.ez+1)}
-const LESSONS=[['Your team',teamL],['Running',runL],['Passing',passL],['Catching',catchL],['Your moves',movesL],['Tackling',tackleL],['Defense',stopL],['Your first game',gameL]];
+const LESSONS=[['Your team',teamL],['Running',runL],['Passing',passL],['Catching',catchL],['Your moves',movesL],['Tackling',tackleL],['Defense',stopL],['Beat the clock',clockL],['Your first game',gameL]];
 function tutFinal(){const[a,b]=G.score,w=a>b,sd=t=>`<div style="background:${T(t).c1};color:${inkOn(T(t).c1)}"><span>${esc(T(t).nick)}</span><b>${+G.score[t]}</b></div>`;calm();$('#coach').hidden=true;
  dialog(`<h2>${w?'You won your first game!':a==b?'A tie in your first game':'Good first game'}</h2><div class="fs">${sd(0)}${sd(1)}</div><p>${w?'You are ready for the real thing.':'You know how it all works now. Take another shot, or jump into a full game.'}</p><button class="${w?'go':''}" id="tPlay">Play a game</button><button class="${w?'':'go'}" id="tAgain">Play the 30 seconds again</button><button id="tMenu">Main menu</button>`);
  $('#tPlay').onclick=()=>{closeDlg();quit();gm=1;startSolo()};$('#tAgain').onclick=()=>{closeDlg();tutGame();tu.w=null;tu.g=gameL()};$('#tMenu').onclick=()=>{closeDlg();quit()}}
@@ -699,9 +701,10 @@ function tutTick(){if(!tu)return;const c=$('#coach'),pt=$('#point');
  if(!paused){if(tu.go){tu.go=0;tutNext()}for(let n=0;n<9&&(!tu.w||tu.w());n++){const r=tu.g.next();tu.w=null;if(r.done){tutNext();continue}tu.w=r.value}}
  const s=tu.say,on=!!s&&!paused&&!over&&!(G&&G.st=='final');c.hidden=!on;$('#app').classList.toggle('tc',on);$('#app').classList.toggle('ps',on&&s.at=='#bS');if(!on){pt.hidden=true;return}
  if(tu.shown!=s.k){tu.shown=s.k;c.querySelector('b').textContent=(tu.i+1)+' of '+LESSONS.length+'  '+LESSONS[tu.i][0];c.querySelector('p').textContent=s.t;const nx=$('#coNext');nx.hidden=!s.next;nx.textContent=s.next||'';$('#coSkip').hidden=tu.i==LESSONS.length-1;if(typeof s.at=='string'){const e=$(s.at);if(e&&cur=='cust'&&e.closest('.body'))e.scrollIntoView({block:'center',inline:'nearest'})}}
- c.classList.toggle('low',cur=='cust');$('#app').style.setProperty('--ch',c.offsetHeight+'px');
+ c.classList.toggle('low',cur=='cust');const bug=s.at=='#pc'||s.at=='#t0';c.classList.toggle('dn',bug);/* leave room for an arrow up at the scoreboard */
+ $('#app').style.setProperty('--ch',c.offsetHeight+'px');
  const A=$('#app').getBoundingClientRect();let x,y,up=false,side=0,ok=!!s.at&&$('#dlg').hidden;
- if(ok){if(typeof s.at=='string'){const e=$(s.at),b=e&&e.getBoundingClientRect();ok=!!b&&b.width>0&&!e.closest('.gone');if(ok){x=b.left+b.width/2-A.left;y=b.top-A.top;if(y<c.offsetTop+c.offsetHeight+44&&cur!='cust'){up=true;y=b.bottom-A.top}else if(s.at=='#bS'){side=O.side?-1:1;x=side>0?b.left-A.left:b.right-A.left;y+=b.height/2}}}else{const q=toS(s.at.x,s.at.y);x=q[0]/JK;y=q[1]/JK-20}}
+ if(ok){if(typeof s.at=='string'){const e=$(s.at),b=e&&e.getBoundingClientRect();ok=!!b&&b.width>0&&!e.closest('.gone');if(ok){x=b.left+b.width/2-A.left;y=b.top-A.top;if(y<c.offsetTop+c.offsetHeight+44&&cur!='cust'){up=true;y=(bug?$('#bug').getBoundingClientRect():b).bottom-A.top}else if(s.at=='#bS'){side=O.side?-1:1;x=side>0?b.left-A.left:b.right-A.left;y+=b.height/2}}}else{const q=toS(s.at.x,s.at.y);x=q[0]/JK;y=q[1]/JK-20}}
  pt.hidden=!ok;if(ok){pt.style.left=x+'px';pt.style.top=y+'px';pt.className=up?'up':side>0?'rt':side<0?'lf':''}}
 $('#coNext').onclick=()=>{sfx.click();if(tu)tu.nx=1};$('#coSkip').onclick=()=>{sfx.click();if(!tu)return;if(tu.i==0){$('#cuX').onclick()}else tu.go=1};
 function startSolo(){withTeam(setup)}

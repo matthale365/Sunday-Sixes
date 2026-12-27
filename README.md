@@ -22,6 +22,10 @@ A top-down, six-on-six arcade football game for phones, drawn as retro pixel art
 
 PeerJS's free server matches the code, then the two phones talk directly. The phone that created the game runs it. The other sends its joystick and taps and mirrors the field. If two phones cannot connect on some networks, add a TURN relay to `PEER` at the top of `net.js`.
 
+## Tutorial
+
+Play > Tutorial, offered to first-time players. The lessons are small scripts in `LESSONS` in `game.js`; `G.ez` is the light help used only in the tutorial.
+
 ## Offline
 
 `sw.js` saves the whole game on the phone the first time it opens, so everything but multiplayer works with no internet. The Jersey fonts (SIL Open Font License) are built into `index.html`.

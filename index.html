@@ -110,6 +110,18 @@ h1,h2,h3{font:400 42px/.95 var(--big);margin:0;text-wrap:balance}h3{font-size:28
 <section class="scr solid" id="setup" hidden><header class="bar2"><h2>Play</h2><button id="suX">Back</button></header><div class="body" id="suB"></div><div class="foot tight"><button class="go" id="suGo">Ready</button></div></section>
 <section class="scr" id="spin" hidden><div id="spL"><canvas></canvas><h2></h2></div><div id="spR"><div id="strip"></div></div><div id="vs">VS</div><button class="go" id="spGo" hidden>Coin toss</button><p class="ff">Hold to speed up</p></section>
 <section class="scr" id="toss" hidden><h2></h2><canvas id="coin"></canvas><p class="ff" style="visibility:hidden">Hold to speed up</p><div class="row"></div></section>
+<style>
+/* the tutorial's coach: words at the top of the field (or under Customize) and a bobbing arrow */
+#coach{position:absolute;left:8px;right:8px;top:104px;z-index:3;background:var(--cream);color:var(--ink);clip-path:var(--cut);--n:6px;padding:10px 12px 12px;pointer-events:none;display:grid;gap:6px}
+#coach.low{top:auto;bottom:0;left:0;right:0;clip-path:none;border-top:4px solid var(--ink);padding:12px 16px var(--lift)}#coach button{pointer-events:auto}
+#coach .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}#coach b{font:400 22px/1 var(--big);color:var(--redd);white-space:pre}#coach p{font-size:25px;line-height:1.08}
+#coSkip{min-height:44px;margin:-6px -4px -4px 0;padding:0 12px 4px;font-size:22px;background:none;box-shadow:none;color:#5a5546;text-decoration:underline}#coNext{font-size:32px;min-height:54px}
+.tc #cust{padding-bottom:var(--ch)}.tc #toss h2{visibility:hidden}.tc #cuS{height:clamp(120px,20vh,190px)}.ps #moves #bJ,.ps #moves #bT{opacity:.2}.tc #to{top:calc(112px + var(--ch))}.tc #ban{top:38%}
+#point{position:absolute;z-index:3;width:0;height:0;pointer-events:none}#point svg{position:absolute;left:-18px;top:-46px;width:36px;height:40px;animation:bob 1s steps(4) infinite alternate}#point.up svg{top:6px;transform:scaleY(-1);animation:none}#point.rt svg{left:-42px;top:-20px;transform:rotate(-90deg);animation:none}#point.lf svg{left:6px;top:-20px;transform:rotate(90deg);animation:none}
+@keyframes bob{to{transform:translateY(-8px)}}
+</style>
+<div id="coach" hidden aria-live="polite"><div class="hd"><b></b><button id="coSkip">Skip this</button></div><p></p><button class="go" id="coNext" hidden>Next</button></div>
+<div id="point" hidden><svg viewBox="0 0 9 10" shape-rendering="crispEdges"><path fill="#20242c" d="M2 0h5v4h2v2h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-2h2z"/><path fill="#dfa93a" d="M3 1h3v4h2v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h2z"/></svg></div>
 <section class="scr" id="dlg" hidden><div id="box"></div></section>
 </div>
-<script src="net.js?v=14"></script><script src="game.js?v=14"></script></body></html>
+<script src="net.js?v=15"></script><script src="game.js?v=15"></script></body></html>

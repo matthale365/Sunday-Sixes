@@ -6,7 +6,7 @@ A top-down, five-on-five arcade football game for phones, drawn as retro pixel a
 
 - **Play:** practice any play, a one-quarter quick game, or a full game against a bot
 - **Season:** six teams, five games, then the top four play off for a trophy
-- **Career:** saved totals and 17 goals that unlock balls, fields, trails, touchdown dances, jersey styles and teams
+- **Career:** saved totals and 36 goals that unlock balls, fields, trails, touchdown dances, jersey styles and teams
 - Music, touchdown dances, instant replays, and vibration on Android (iPhones only up to iOS 26.4, on button presses)
 - **Teams:** six built in, plus a designer for your own names, jerseys and players
 - **Multiplayer:** link two phones with Join nearby (same Wi-Fi), a 5-letter code, QR code or invite link

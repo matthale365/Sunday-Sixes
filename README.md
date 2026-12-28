@@ -5,6 +5,9 @@ A top-down, five-on-five arcade football game for phones, drawn as retro pixel a
 **Play it:** https://matthale365.github.io/Sunday-Sixes/
 
 - **Play:** practice any play, a one-quarter quick game, or a full game against a bot
+- **Season:** six teams, five games, then the top four play off for a trophy
+- **Career:** saved totals and 17 goals that unlock balls, fields, trails, touchdown dances, jersey styles and teams
+- Music, touchdown dances, instant replays, and vibration on Android (iPhones only up to iOS 26.4, on button presses)
 - **Teams:** six built in, plus a designer for your own names, jerseys and players
 - **Multiplayer:** link two phones with Join nearby (same Wi-Fi), a 5-letter code, QR code or invite link
 - **Five a side:** quarterback, two linemen and two receivers (one lines up as the running back on runs) against two linemen, two corners and a safety
@@ -27,6 +30,10 @@ PeerJS's free server matches the code, then the two phones talk directly. The ph
 ## Tutorial
 
 Play > Tutorial, offered to first-time players. The lessons are small scripts in `LESSONS` in `game.js`; `G.ez` is the light help used only in the tutorial.
+
+## Name filter
+
+Team names typed here, and names arriving from other phones, go through `naughty()` in `game.js`. Its word lists are stored in ROT13.
 
 ## Offline
 

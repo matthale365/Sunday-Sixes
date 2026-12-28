@@ -36,6 +36,9 @@ const far=(t,kit)=>[0,1,2].sort((a,b)=>cdist(t.kits[b].body,kit.body)-cdist(t.ki
 /* ---------- Saved options ---------- */
 const O={ver:0,qlen:1,diff:1,sound:1,coast:1,routes:1,side:0,pen:1,turf:0,ball:0,trail:1,sel:'d0',kit:0,teams:[],near:1,seen:0,picked:0,music:1,vs:70,vm:70,buzz:1,rep:1,cel:0,car:{},sea:null,got:[]};
 try{const v=JSON.parse(localStorage.getItem('sixes')||'{}');if(v.seen&&v.picked==null)v.picked=1;if(!v.ver&&v.qlen==2)v.qlen=1;delete v.num;if(v.team!=null){delete v.team;v.picked=v.kit=0}Object.assign(O,v);O.teams=(Array.isArray(O.teams)?O.teams:[]).map(cleanTeam)}catch(e){}O.ver=1;if(!O.car||typeof O.car!='object')O.car={};if(!Array.isArray(O.got))O.got=[];
+/* career totals split two ways: carS season games, carR everything else. O.car stays the sum, which is what goals read.
+   Games from before the split did not say which kind they were, so they count as regular */
+if(!O.carS||typeof O.carS!='object')O.carS={};if(!O.carR||typeof O.carR!='object'){O.carR={...O.car};for(const k of['se','po','ti'])delete O.carR[k]}
 /* ---------- Team name filter. Used on names typed here and on every name that arrives from another phone.
    The lists are stored ROT13 so nobody has to read them. BADS match anywhere in a word, BADW only as a whole word, so Peacocks is fine */
 const r13=s=>s.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97)).split(' '),BADS=r13('shpx fuvg phag avtt snttbg sntbg uvgyre anmv chffl cravf intvan qvyqb juber fyhg ovgpu nffubyr nefrubyr onfgneq wvmm jnaxre ergneq genaa cbea obbo obyybpx cvff zvreqn craqrwb pnoeba fpurvff wvunq greebevfg fhvpvq zbyrfg crqbcuvy cnrqb vaprfg oybjwbo unaqwbo znfgheo pbpxfhpx zbgures rwnphy ubybpnhfg ylapu trabpvq xhxyhkxyna'),BADW=new Set(r13('xxx xvxr xvxrf fcvp fcvpf puvax puvaxf pbba pbbaf qlxr qlxrf phz phzf gvg gvgf gvggl gvggvrf nff nffrf nefr frk frkl nany nahf pbpx pbpxf qvpx qvpxf encr encrf encre encvfg encvfgf tbbx tbbxf cnxv cnxvf ubzb ubzbf snt sntf gjng gjngf jnax jnaxf ubr ubrf chgn chgb chgnf zreqr crqb crqbf xlf avt avtf penc qnza gheq cravf frzra ahqr ahqrf jrgonpx jrgonpxf ornare ornaref furznyr gneq gneqf arteb artebf vfvf fbqbzl betl')),
@@ -861,9 +864,11 @@ function seaDone(S,my,op){const mine=p=>p[0]==0?[0,p[1],my,op]:[p[0],0,op,my];
 function seaOver(S){S.champ=winner(S.po.f);O.car.se=C('se')+1;if(!S.champ)O.car.ti=C('ti')+1}
 function seaPlay(){const S=O.sea,g=nextGame(S);if(!g)return;keepO={qlen:O.qlen,diff:O.diff};O.qlen=S.q;O.diff=S.d;const a={...side(seaTeam(S,0),O.kit),cel:O.cel},o=S.T[g[0]];begin(1,a,side(o,far(o,a.kit)),0);G.sea={po:S.R.length>=WEEKS,name:g[1]}}
 /* after any finished game: career totals, the season, then whatever that unlocked */
-function tally(){const me=mineT(),[p,q]=[+G.score[me],+G.score[1-me]],s=G.stats[me]||{},c=O.car,add=(k,n)=>c[k]=C(k)+(+n||0),lost=G.sea&&G.qt;
+function tally(){const me=mineT(),[p,q]=[+G.score[me],+G.score[1-me]],s=G.stats[me]||{},add=(k,n)=>O.car[k]=C(k)+(+n||0),lost=G.sea&&G.qt;
  if(G.qt&&!G.sea)return[];
- const w=lost?0:p>q?1:0,l=lost||p<q?1:0;add('g',1);add('w',w);add('l',l);add('t',!w&&!l?1:0);c.cs=w?C('cs')+1:l?0:C('cs');c.bs=Math.max(C('bs'),c.cs);add('td',s.td);add('py',s.pass);add('ry',s.rush);add('sk',s.sack);add('pk',s.pick);add('pf',p);add('pa',q);c.hi=Math.max(C('hi'),p);c.lg=Math.max(C('lg'),+s.long||0);if(w&&!q)add('so',1);if(w&&G.mode==1&&O.diff==2)add('lw',1);if(G.mode==3)add('on',1);
+ const w=lost?0:p>q?1:0,l=lost||p<q?1:0;
+ for(const c of[O.car,G.sea?O.carS:O.carR]){const v=k=>+c[k]||0,put=(k,n)=>c[k]=v(k)+(+n||0),top=(k,n)=>c[k]=Math.max(v(k),+n||0);put('g',1);put('w',w);put('l',l);put('t',!w&&!l?1:0);c.cs=w?v('cs')+1:l?0:v('cs');top('bs',c.cs);put('td',s.td);put('py',s.pass);put('ry',s.rush);put('sk',s.sack);put('pk',s.pick);put('pf',p);put('pa',q);top('hi',p);top('lg',s.long);if(w&&!q)put('so',1)}
+ if(w&&G.mode==1&&O.diff==2)add('lw',1);if(G.mode==3)add('on',1);
  if(G.sea&&O.sea)lost?seaDone(O.sea,Math.min(p,q),Math.max(q,Math.min(p,q)+7)):seaDone(O.sea,p,q);const f=freshGoals();
  if(keepO){const t={qlen:O.qlen,diff:O.diff};Object.assign(O,keepO);save();Object.assign(O,t)}else save();return f}
 const wonHTML=f=>f.length?`<div class="won"><b>Unlocked</b>${f.map(g=>`<span>${esc(prize(g))}</span>`).join('')}</div>`:'';
@@ -885,10 +890,12 @@ function season(){wake();const S=O.sea,B=$('#saB'),go=$('#saGo');show('sea');$('
  go.textContent=n?'Play':'Next season';go.onclick=()=>{sfx.click();if(n)return seaPlay();O.sea=null;save();season();$('#saB').scrollTop=0}}
 $('#mSea').onclick=()=>{sfx.click();season();$('#saB').scrollTop=0};$('#saX').onclick=()=>{sfx.click();show('menu')};
 /* ---------- Career page ---------- */
-function career(){wake();show('car');const big=(v,n)=>`<div><b>${v}</b>${n}</div>`,num=v=>v.toLocaleString('en-US'),B=$('#caB');freshGoals();save();
- B.innerHTML=`<h3>All games</h3><div class="big3">${big(`${C('w')}-${C('l')}${C('t')?'-'+C('t'):''}`,'Record')}${big(C('g'),'Games played')}${big(C('bs'),'Best streak')}${big(num(C('td')),'Touchdowns')}${big(num(C('py')),'Pass yards')}${big(num(C('ry')),'Run yards')}${big(C('sk'),'Sacks')}${big(C('pk'),'Picks')}${big(C('lg'),'Longest play')}${big(C('hi'),'Most points')}${big(C('so'),'Shutouts')}${big(num(C('pf')),'Points scored')}</div><h3>Seasons</h3><div class="big3">${big(C('se'),'Finished')}${big(C('po'),'Playoffs made')}${big(C('ti'),'Championships')}</div>
- <h3>Goals and unlocks ${GOALS.filter(doneG).length}/${GOALS.length}</h3>${[...GOALS].sort((a,b)=>doneG(a)-doneG(b)||b.v()/b.n-a.v()/a.n).map(g=>{const d=doneG(g),v=Math.min(g.n,g.v());return`<div class="goal${d?' ok':''}"><span>${g.t}</span><b>${d?'Done':num(v)+'/'+num(g.n)}</b><small>${d?'Unlocked: ':'Unlocks: '}${esc(prize(g))}</small><u><i style="width:${v/g.n*100}%"></i></u></div>`}).join('')}`}
-$('#mCar').onclick=()=>{sfx.click();career();$('#caB').scrollTop=0};$('#caX').onclick=()=>{sfx.click();show('menu')};
+let carTab=0;
+function career(){wake();show('car');const big=(v,n)=>`<div><b>${v}</b>${n}</div>`,num=v=>v.toLocaleString('en-US'),B=$('#caB'),c=[O.car,O.carS,O.carR][carTab],v=k=>+c[k]||0;freshGoals();save();
+ B.innerHTML=`<div class="seg" id="caT">${['All games','Season','Regular'].map((n,i)=>`<button aria-pressed="${i==carTab}">${n}</button>`).join('')}</div>${carTab==1?`<div class="big3">${big(C('se'),'Seasons')}${big(C('po'),'Playoffs made')}${big(C('ti'),'Championships')}</div>`:''}<div class="big3">${big(`${v('w')}-${v('l')}${v('t')?'-'+v('t'):''}`,'Record')}${big(v('g'),'Games played')}${big(v('bs'),'Best streak')}${big(num(v('td')),'Touchdowns')}${big(num(v('py')),'Pass yards')}${big(num(v('ry')),'Run yards')}${big(v('sk'),'Sacks')}${big(v('pk'),'Picks')}${big(v('lg'),'Longest play')}${big(v('hi'),'Most points')}${big(v('so'),'Shutouts')}${big(num(v('pf')),'Points scored')}</div>${carTab==2?'<p class="dn">Quick, full and online games.</p>':''}
+ <h3>Goals and unlocks ${GOALS.filter(doneG).length}/${GOALS.length}</h3><p class="dn">Every game counts toward these.</p>${[...GOALS].sort((a,b)=>doneG(a)-doneG(b)||b.v()/b.n-a.v()/a.n).map(g=>{const d=doneG(g),v=Math.min(g.n,g.v());return`<div class="goal${d?' ok':''}"><span>${g.t}</span><b>${d?'Done':num(v)+'/'+num(g.n)}</b><small>${d?'Unlocked: ':'Unlocks: '}${esc(prize(g))}</small><u><i style="width:${v/g.n*100}%"></i></u></div>`}).join('')}`;
+ B.querySelectorAll('#caT button').forEach((b,i)=>b.onclick=()=>{sfx.click();carTab=i;career()})}
+$('#mCar').onclick=()=>{sfx.click();carTab=0;career();$('#caB').scrollTop=0};$('#caX').onclick=()=>{sfx.click();show('menu')};
 /* Customize tiles: open ones choose, locked ones say how to get them */
 const tile=(k,i,art,n)=>{const g=lockOf(k,i);return`<button ${g?`class="lk" data-g="${g.id}"`:`data-k="${k}" data-v="${i}"`} aria-pressed="${O[k]==i}">${art}${n}</button>`};
 function locks(el){el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=GOALS[+b.dataset.g];sfx.click();dialog(`<h2>${esc(prize(g))}</h2><p>Locked. ${g.t} to get it. You have ${Math.min(g.n,g.v()).toLocaleString('en-US')} of ${g.n.toLocaleString('en-US')}.</p><button class="go">OK</button>`);$('#box .go').onclick=closeDlg})}

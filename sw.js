@@ -1,6 +1,6 @@
 /* Keeps the whole game on the phone. Each release has its own complete copy, swapped in only once it has fully downloaded,
    so an old page never meets a new script. Raise V together with the ?v= numbers in index.html. */
-const V='24',NAME='sixes-'+V;
+const V='25',NAME='sixes-'+V;
 const FILES=['./','game.js?v='+V,'net.js?v='+V,'lib/peerjs.min.js','lib/qrcode.js','manifest.webmanifest','icons/apple-touch-icon.png?v=4','icons/icon-192.png?v=4','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('sixes-')&&n!=NAME).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
